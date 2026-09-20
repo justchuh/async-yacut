@@ -1,9 +1,7 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField, ValidationError
+from wtforms import StringField, SubmitField
 from wtforms.validators import DataRequired, Optional, Regexp, URL
 from flask_wtf.file import MultipleFileField, FileRequired
-
-from .models import URLMapLink
 
 
 class URLMapForm(FlaskForm):
