@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField
-from wtforms.validators import Length, DataRequired, URL, ValidationError
+from wtforms import StringField, SubmitField
+from wtforms.validators import Length, DataRequired, URL, Optional
 from .models import URLMapLink
 from flask_wtf.file import MultipleFileField, FileAllowed
 
@@ -16,9 +16,10 @@ class URLMapForm(FlaskForm):
         'Кастомная ссылка',
         validators=[
             Length(max=16),
-            URL('Ссылка некорректна')
+            Optional()
         ]
     )
+    submit = SubmitField()
 
     # def validate_custom_id(self, field):
     #     exist_custom_id = URLMap.query.filter_by(short=field.data).first()
@@ -28,15 +29,16 @@ class URLMapForm(FlaskForm):
     #         )
 
 
-class ImageForm(FlaskForm):
+class FileForm(FlaskForm):
     files = MultipleFileField(
-        validators=[
-            FileAllowed(
-                ['jpg', 'jpeg', 'png', 'gif', 'bmp'],
-                message=(
-                    'Выберите файлы с расширением '
-                    '.jpg, .jpeg, .png, .gif или .bmp'
-                )
-            )
-        ]
+        # validators=[
+        #     FileAllowed(
+        #         ['jpg', 'jpeg', 'png', 'gif', 'bmp'],
+        #         message=(
+        #             'Выберите файлы с расширением '
+        #             '.jpg, .jpeg, .png, .gif или .bmp'
+        #         )
+        #     )
+        # ]
     )
+    submit = SubmitField()

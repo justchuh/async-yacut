@@ -3,13 +3,22 @@ import random
 import string
 from yacut import db
 from .constants import COUNT_ELEMENTS_IN_SHORT
+from sqlalchemy.exc import IntegrityError
 
 
 def get_unique_short_id():
     alf_for_short = string.ascii_letters + string.digits
-    random_short = ''.join((
-        random.choice(alf_for_short) for _ in range(COUNT_ELEMENTS_IN_SHORT)
-    ))
+
+    for _ in range(5):
+        random_short = ''.join((
+            random.choice(alf_for_short)
+            for _ in range(COUNT_ELEMENTS_IN_SHORT)
+        ))
+        if not URLMapLink.query.filter_by(short=random_short).first():
+            break
+    else:
+        raise IntegrityError(
+            "не получилось сгенерировать ссылку попробуйте еще")
     return random_short
 
 

@@ -22,9 +22,14 @@ def get_disk_info():
     return response.json()
 
 
-def upload_file_on_yandexdisk():
+def upload_file_and_get_url():
     pass
 
 
 def get_link_for_download_file():
     pass
+
+
+def upload_files_on_yandexdisk(files):
+    urls = ['', ]
+    return urls
