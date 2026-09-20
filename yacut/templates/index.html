@@ -22,10 +22,10 @@
                   {% endfor %}
                 </p>
               {% endif %}
-              {{ form.short_link(class="form-control form-control-lg py-3 mb-3", placeholder=form.short_link.label.text) }}
-              {% if form.short_link.errors %}
+              {{ form.custom_id(class="form-control form-control-lg py-3 mb-3", placeholder=form.custom_id.label.text) }}
+              {% if form.custom_id.errors %}
                 <p class="text-danger">
-                  {% for error in form.short_link.errors %}
+                  {% for error in form.custom_id.errors %}
                     {{ error }}
                   {% endfor %}
                 </p>

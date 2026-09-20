@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}YaCut — некорректный запрос{% endblock title %}
+{% block content %}
+<section class="container my-5 px-4 text-center">
+  <h1 class="display-1 text-danger">400</h1>
+  <p class="lead">
+    Некорректный запрос. Вернитесь
+    на <a href="{{ url_for('index_view') }}">главную</a> и попробуйте снова.
+  </p>
+</section>
+{% endblock content %}

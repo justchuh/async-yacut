@@ -1,3 +1,5 @@
+import asyncio
+import aiohttp
 import os
 import requests
 import urllib
@@ -22,14 +24,46 @@ def get_disk_info():
     return response.json()
 
 
-def upload_file_and_get_url():
-    pass
+async def upload_file_and_get_url(session, file):
+    file_path = f'app:/{file.filename}'
+    payload = {
+        'path': file_path,
+        'overwrite': 'True'
+    }
+    async with session.get(
+        REQUEST_UPLOAD_URL,
+        headers=AUTH_HEADER,
+        params=payload,
+    ) as response:
+        upload_url = (await response.json())['href']
+    async with session.put(upload_url, data=file.stream) as response:
+        location = response.headers['Location']
+        location = urllib.parse.unquote(location)  # декодировать %20 и т.п.
+        location = location.replace('/disk', '')   # убрать префикс /disk
+        link = await get_link_for_download_file(session, location)
+    return link
 
 
-def get_link_for_download_file():
-    pass
+async def get_link_for_download_file(session, locatoins_file):
+    async with session.get(
+        DOWNLOAD_LINK_URL,
+
+        headers=AUTH_HEADER,
+        params={
+            'path': locatoins_file
+        }
+    ) as response:
+        link = (await response.json())['href']
+    return link
 
 
-def upload_files_on_yandexdisk(files):
-    urls = ['', ]
+async def upload_files_on_yandexdisk(files):
+    tasks = []
+    urls = []
+    async with aiohttp.ClientSession() as session:
+        for file in files:
+            tasks.append(
+                asyncio.ensure_future(upload_file_and_get_url(session, file))
+            )
+        urls = await asyncio.gather(*tasks)
     return urls

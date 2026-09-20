@@ -26,45 +26,44 @@
               {% else %}
               {% endif %}
               {{ form.submit(class='btn btn-primary') }}
-              </form>
-              <p class="py-3 mb-3">
-                {% with messages = get_flashed_messages() %}
-                  {% if messages %}
-                    {% for message in messages %}
-                      {{ message }}
-                    {% endfor %}
-                  {% endif %}
-                {% endwith %}
-              </p>
-            </div>
-            <div class="col-sm"></div>
+            </form>
+            <p class="py-3 mb-3">
+              {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                  {% for message in messages %}
+                    {{ message }}
+                  {% endfor %}
+                {% endif %}
+              {% endwith %}
+            </p>
           </div>
+          <div class="col-sm"></div>
         </div>
-        
-        <div class="container">
-          <div class="row">
-            <div class="col-sm"></div>
-            <div class="col-sm">
-                {% if urlmaps %}
-                <table class="table table-borderless align-middle">
-                  <tbody>
-                    {% for link in urlmaps %}
+      </div>
+
+      <div class="container">
+        <div class="row">
+          <div class="col-sm"></div>
+          <div class="col-sm">
+            {% if files %}
+              <table class="table table-borderless align-middle">
+                <tbody>
+                  {% for item in files %}
                     <tr>
-                      <td>{{ link.original.split('/')[-1] }}</td>
+                      <td>{{ item.name }}</td>
                       <td>
-                        <a href="{{ url_for('redirect_links', short_link=link.short, _external=True) }}">
-                          {{ url_for('redirect_links', short_link=link.short, _external=True) }}
+                        <a href="{{ url_for('redirect_links', short_link=item.link.short, _external=True) }}">
+                          {{ url_for('redirect_links', short_link=item.link.short, _external=True) }}
                         </a>
                       </td>
                     </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              {% endif %}
-              </h5>
-            </div>
-            <div class="col-sm"></div>
+                  {% endfor %}
+                </tbody>
+              </table>
+            {% endif %}
           </div>
+          <div class="col-sm"></div>
         </div>
-      </section>
-    {% endblock content %}
+      </div>
+    </section>
+  {% endblock content %}

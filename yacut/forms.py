@@ -1,28 +1,36 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField
-from wtforms.validators import Length, DataRequired, URL, Optional
+from wtforms import StringField, SubmitField, ValidationError
+from wtforms.validators import DataRequired, Optional, Regexp, URL
+from flask_wtf.file import MultipleFileField, FileRequired
+
 from .models import URLMapLink
-from flask_wtf.file import MultipleFileField, FileAllowed
 
 
 class URLMapForm(FlaskForm):
     original_link = StringField(
         'Введите ссылку на ресурс',
         validators=[
-            DataRequired(),
-            URL('Ссылка некорректна')
+            DataRequired(message='"url" является обязательным полем!'),
+            URL(message='Ссылка некорректна')
         ])
-    short_link = StringField(
+    custom_id = StringField(
         'Кастомная ссылка',
         validators=[
-            Length(max=16),
-            Optional()
+            Optional(),
+            Regexp(
+                r'^[a-zA-Z0-9]{1,16}$',
+                message='Указано недопустимое имя для короткой ссылки',
+            ),
         ]
     )
     submit = SubmitField()
 
     # def validate_custom_id(self, field):
-    #     exist_custom_id = URLMap.query.filter_by(short=field.data).first()
+    #     if not field.data:
+    #         return
+    #     exist_custom_id = URLMapLink.query.filter_by(
+    #         short=field.data
+    #     ).first()
     #     if exist_custom_id or field.data == 'files':
     #         raise ValidationError(
     #             'Предложенный вариант короткой ссылки уже существует.'
@@ -31,14 +39,6 @@ class URLMapForm(FlaskForm):
 
 class FileForm(FlaskForm):
     files = MultipleFileField(
-        # validators=[
-        #     FileAllowed(
-        #         ['jpg', 'jpeg', 'png', 'gif', 'bmp'],
-        #         message=(
-        #             'Выберите файлы с расширением '
-        #             '.jpg, .jpeg, .png, .gif или .bmp'
-        #         )
-        #     )
-        # ]
+        validators=[FileRequired('Выберите хотя бы один файл.'), ]
     )
     submit = SubmitField()
