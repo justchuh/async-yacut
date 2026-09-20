@@ -1,0 +1,42 @@
+from flask_wtf import FlaskForm
+from wtforms import StringField
+from wtforms.validators import Length, DataRequired, URL, ValidationError
+from .models import URLMap
+from flask_wtf.file import MultipleFileField, FileAllowed
+
+
+class URLMapForm(FlaskForm):
+    original_link = StringField(
+        'Введите ссылку на ресурс',
+        validators=[
+            DataRequired(),
+            URL('Ссылка некорректна')
+        ])
+    custom_id = StringField(
+        'Кастомная ссылка',
+        validators=[
+            Length(16),
+            URL('Ссылка некорректна')
+        ]
+    )
+
+    def validate_custom_id(self, field):
+        exist_custom_id = URLMap.query.filter(short=field.data).first()
+        if exist_custom_id or field.data == 'files':
+            raise ValidationError(
+                'Предложенный вариант короткой ссылки уже существует.'
+            )
+
+
+class FileForm(FlaskForm):
+    files = MultipleFileField(
+        validators=[
+            FileAllowed(
+                ['jpg', 'jpeg', 'png', 'gif', 'bmp'],
+                message=(
+                    'Выберите файлы с расширением '
+                    '.jpg, .jpeg, .png, .gif или .bmp'
+                )
+            )
+        ]
+    )
