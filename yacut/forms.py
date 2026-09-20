@@ -1,7 +1,8 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, SubmitField
+from wtforms import StringField, SubmitField, ValidationError
 from wtforms.validators import DataRequired, Optional, Regexp, URL
 from flask_wtf.file import MultipleFileField, FileRequired
+from .models import URLMap
 
 
 class URLMapForm(FlaskForm):
@@ -22,6 +23,17 @@ class URLMapForm(FlaskForm):
         ]
     )
     submit = SubmitField()
+
+    def validate_custom_id(self, field):
+        if not field.data:
+            return
+        exist_custom_id = URLMap.query.filter_by(
+            short=field.data
+        ).first()
+        if exist_custom_id or field.data == 'files':
+            raise ValidationError(
+                'Предложенный вариант короткой ссылки уже существует.'
+            )
 
 
 class FileForm(FlaskForm):
