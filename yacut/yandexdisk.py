@@ -36,7 +36,7 @@ async def upload_file_and_get_url(session, file):
         params=payload,
     ) as response:
         upload_url = (await response.json())['href']
-    async with session.put(upload_url, data=file.stream) as response:
+    async with session.put(upload_url, data=file.read()) as response:
         location = response.headers['Location']
         location = urllib.parse.unquote(location)  # декодировать %20 и т.п.
         location = location.replace('/disk', '')   # убрать префикс /disk
