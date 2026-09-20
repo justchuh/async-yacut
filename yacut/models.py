@@ -14,7 +14,7 @@ def get_unique_short_id():
             random.choice(alf_for_short)
             for _ in range(COUNT_ELEMENTS_IN_SHORT)
         ))
-        if not URLMapLink.query.filter_by(short=random_short).first():
+        if not URLMap.query.filter_by(short=random_short).first():
             break
     else:
         raise IntegrityError(
@@ -22,7 +22,7 @@ def get_unique_short_id():
     return random_short
 
 
-class URLMapLink(db.Model):
+class URLMap(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     original = db.Column(db.String)
     short = db.Column(db.String(16), default=get_unique_short_id, unique=True)
@@ -41,7 +41,3 @@ class URLMapLink(db.Model):
         for field in ('id', 'original', 'short', 'timestamp'):
             if field in data:
                 setattr(self, field, data[field])
-
-
-class URLImage(db.Model):
-    id = db.Column(db.Integer, primary_key=True)

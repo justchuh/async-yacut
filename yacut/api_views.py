@@ -4,7 +4,7 @@ from werkzeug.datastructures import MultiDict
 from . import app, db
 from .error_handlers import InvalidAPIUsage
 from .forms import URLMapForm
-from .models import URLMapLink
+from .models import URLMap
 
 
 @app.route('/api/id/', methods=['POST'])
@@ -24,18 +24,18 @@ def create_short_link():
         raise InvalidAPIUsage(next(iter(form.errors.values()))[0])
 
     if form.custom_id.data:
-        exist_short_url = URLMapLink.query.filter_by(
+        exist_short_url = URLMap.query.filter_by(
             short=form.custom_id.data).first()
         if exist_short_url or form.custom_id.data == 'files':
             raise InvalidAPIUsage(
                 'Предложенный вариант короткой ссылки уже существует.')
 
-        url_map = URLMapLink(
+        url_map = URLMap(
             original=form.original_link.data,
             short=form.custom_id.data,
         )
     else:
-        url_map = URLMapLink(original=form.original_link.data)
+        url_map = URLMap(original=form.original_link.data)
 
     db.session.add(url_map)
     db.session.commit()
@@ -49,7 +49,7 @@ def create_short_link():
 
 @app.route('/api/id/<string:short_id>', methods=['GET'])
 def get_original_link(short_id):
-    url_map = URLMapLink.query.filter_by(short=short_id).first()
+    url_map = URLMap.query.filter_by(short=short_id).first()
     if url_map is None:
         raise InvalidAPIUsage('Указанный id не найден', 404)
     return jsonify(url=url_map.original), 200

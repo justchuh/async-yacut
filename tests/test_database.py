@@ -1,10 +1,10 @@
 from sqlalchemy import inspect
 
-from yacut.models import URLMapLink
+from yacut.models import URLMap
 
 
 def test_fields(_app):
-    inspector = inspect(URLMapLink)
+    inspector = inspect(URLMap)
     fields = [column.name for column in inspector.columns]
     assert all(field in fields for field in
                ['id', 'original', 'short', 'timestamp']), (

@@ -23,17 +23,6 @@ class URLMapForm(FlaskForm):
     )
     submit = SubmitField()
 
-    # def validate_custom_id(self, field):
-    #     if not field.data:
-    #         return
-    #     exist_custom_id = URLMapLink.query.filter_by(
-    #         short=field.data
-    #     ).first()
-    #     if exist_custom_id or field.data == 'files':
-    #         raise ValidationError(
-    #             'Предложенный вариант короткой ссылки уже существует.'
-    #         )
-
 
 class FileForm(FlaskForm):
     files = MultipleFileField(
