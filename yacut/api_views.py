@@ -47,7 +47,7 @@ def create_short_link():
     ), 201
 
 
-@app.route('/api/id/<string:short_id>', methods=['GET'])
+@app.route('/api/id/<string:short_id>/', methods=['GET'])
 def get_original_link(short_id):
     url_map = URLMap.query.filter_by(short=short_id).first()
     if url_map is None:
