@@ -2,7 +2,7 @@ from datetime import datetime
 import random
 import string
 from yacut import db
-from constants import COUNT_ELEMENTS_IN_SHORT
+from .constants import COUNT_ELEMENTS_IN_SHORT
 
 
 def get_unique_short_id():
@@ -13,12 +13,12 @@ def get_unique_short_id():
     return random_short
 
 
-class URLMap(db.Model):
+class URLMapLink(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     original = db.Column(db.String)
     short = db.Column(db.String(16), default=get_unique_short_id, unique=True)
     timestamp = db.Column(
-        db.Datetime, default=datetime.utcnow, onupdate=datetime.utcnow)
+        db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     def to_dict(self):
         return dict(
@@ -32,3 +32,7 @@ class URLMap(db.Model):
         for field in ('id', 'original', 'short', 'timestamp'):
             if field in data:
                 setattr(self, field, data[field])
+
+
+class URLImage(db.Model):
+    id = db.Column(db.Integer, primary_key=True)

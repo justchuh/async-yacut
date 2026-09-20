@@ -9,3 +9,4 @@ db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 
 from . import api_views, views, cli_commands, error_handlers
+from . import models  # noqa: F401 - нужно, чтобы Flask-Migrate видел модели

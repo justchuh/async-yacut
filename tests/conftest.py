@@ -27,7 +27,7 @@ pytest_plugins = [
 
 try:
     from yacut import app, db
-    from yacut.models import URLMap  # noqa
+    from yacut.models import URLMapLink  # noqa
 except NameError as exc:
     raise AssertionError(
         'При попытке импорта объекта приложения вознакло исключение: '
@@ -84,7 +84,7 @@ def cli_runner():
 
 @pytest.fixture
 def short_python_url():
-    url_map_object = URLMap(original='https://www.python.org', short='py')
+    url_map_object = URLMapLink(original='https://www.python.org', short='py')
     db.session.add(url_map_object)
     db.session.commit()
     return url_map_object
