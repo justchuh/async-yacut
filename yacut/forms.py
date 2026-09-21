@@ -1,7 +1,9 @@
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileRequired, MultipleFileField
 from wtforms import StringField, SubmitField, ValidationError
 from wtforms.validators import DataRequired, Optional, Regexp, URL
-from flask_wtf.file import MultipleFileField, FileRequired
+
+from .constants import SHORT_LINK_PATTERN
 from .models import URLMap
 
 
@@ -17,7 +19,7 @@ class URLMapForm(FlaskForm):
         validators=[
             Optional(),
             Regexp(
-                r'^[a-zA-Z0-9]{1,16}$',
+                SHORT_LINK_PATTERN,
                 message='Указано недопустимое имя для короткой ссылки',
             ),
         ]

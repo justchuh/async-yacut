@@ -1,9 +1,12 @@
 import asyncio
-import aiohttp
 import os
+from urllib.parse import unquote
+
+import aiohttp
 import requests
-import urllib
 from dotenv import load_dotenv
+
+
 API_HOST = 'https://cloud-api.yandex.net/'
 API_VERSION = 'v1'
 
@@ -38,7 +41,7 @@ async def upload_file_and_get_url(session, file):
         upload_url = (await response.json())['href']
     async with session.put(upload_url, data=file.read()) as response:
         location = response.headers['Location']
-        location = urllib.parse.unquote(location)  # декодировать %20 и т.п.
+        location = unquote(location)  # декодировать %20 и т.п.
         location = location.replace('/disk', '')   # убрать префикс /disk
         link = await get_link_for_download_file(session, location)
     return link

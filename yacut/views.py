@@ -1,7 +1,9 @@
 import asyncio
+
 from flask import abort, flash, redirect, render_template
+
 from . import app, db
-from .forms import URLMapForm, FileForm
+from .forms import FileForm, URLMapForm
 from .models import URLMap
 from .yandexdisk import upload_files_on_yandexdisk
 

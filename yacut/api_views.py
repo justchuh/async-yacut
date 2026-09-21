@@ -1,10 +1,31 @@
+import re
+
 from flask import jsonify, request, url_for
 from werkzeug.datastructures import MultiDict
 
 from . import app, db
+from .constants import (
+    MAX_LENGTH_SHORT_LINK,
+    NOT_ALLOWED_SHORT_LINKS,
+    SHORT_LINK_PATTERN,
+)
 from .error_handlers import InvalidAPIUsage
 from .forms import URLMapForm
 from .models import URLMap
+
+
+def validate_custom_id(custom_id):
+    """Проверяет пользовательский вариант короткой ссылки."""
+    if not custom_id:
+        return
+    if (len(custom_id) > MAX_LENGTH_SHORT_LINK
+            or not re.fullmatch(SHORT_LINK_PATTERN, custom_id)):
+        raise InvalidAPIUsage(
+            'Указано недопустимое имя для короткой ссылки')
+    if (custom_id in NOT_ALLOWED_SHORT_LINKS
+            or URLMap.get_on_short_link(custom_id)):
+        raise InvalidAPIUsage(
+            'Предложенный вариант короткой ссылки уже существует.')
 
 
 @app.route('/api/id/', methods=['POST'])
@@ -23,13 +44,9 @@ def create_short_link():
     if not form.validate():
         raise InvalidAPIUsage(next(iter(form.errors.values()))[0])
 
-    if form.custom_id.data:
-        exist_short_url = URLMap.query.filter_by(
-            short=form.custom_id.data).first()
-        if exist_short_url or form.custom_id.data == 'files':
-            raise InvalidAPIUsage(
-                'Предложенный вариант короткой ссылки уже существует.')
+    validate_custom_id(form.custom_id.data)
 
+    if form.custom_id.data:
         url_map = URLMap(
             original=form.original_link.data,
             short=form.custom_id.data,
@@ -49,7 +66,7 @@ def create_short_link():
 
 @app.route('/api/id/<string:short_id>/', methods=['GET'])
 def get_original_link(short_id):
-    url_map = URLMap.query.filter_by(short=short_id).first()
+    url_map = URLMap.get_on_short_link(short_id)
     if url_map is None:
         raise InvalidAPIUsage('Указанный id не найден', 404)
     return jsonify(url=url_map.original), 200

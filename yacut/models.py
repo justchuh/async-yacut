@@ -1,18 +1,19 @@
-from datetime import datetime
 import random
-import string
-from yacut import db
-from .constants import COUNT_ELEMENTS_IN_SHORT
+from datetime import datetime
+
 from sqlalchemy.exc import IntegrityError
+
+from . import db
+from .constants import (
+    ALF_FOR_SHORT_LINK,
+    COUNT_ELEMENTS_IN_SHORT,
+)
 
 
 def get_unique_short_id():
-    alf_for_short = string.ascii_letters + string.digits
-
     for _ in range(5):
-        random_short = ''.join((
-            random.choice(alf_for_short)
-            for _ in range(COUNT_ELEMENTS_IN_SHORT)
+        random_short = ''.join(random.choices(
+            ALF_FOR_SHORT_LINK, k=COUNT_ELEMENTS_IN_SHORT
         ))
         if not URLMap.query.filter_by(short=random_short).first():
             break
@@ -29,6 +30,10 @@ class URLMap(db.Model):
     timestamp = db.Column(
         db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+    @classmethod
+    def get_on_short_link(cls, short):
+        return cls.query.filter_by(short=short).first()
+
     def to_dict(self):
         return dict(
             id=self.id,
@@ -38,6 +43,7 @@ class URLMap(db.Model):
         )
 
     def from_dict(self, data):
-        for field in ('id', 'original', 'short', 'timestamp'):
-            if field in data:
-                setattr(self, field, data[field])
+        self.id = data.get('id', self.id)
+        self.original = data.get('original', self.original)
+        self.short = data.get('short', self.short)
+        self.timestamp = data.get('timestamp', self.timestamp)

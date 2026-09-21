@@ -1,9 +1,9 @@
-import aiohttp
 import re
 from contextlib import suppress
 from hashlib import md5
 from urllib.parse import unquote, quote
 
+import aiohttp
 import pytest
 from aiohttp import web
 
