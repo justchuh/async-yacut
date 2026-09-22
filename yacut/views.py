@@ -2,7 +2,7 @@ import asyncio
 
 from flask import abort, flash, redirect, render_template
 
-from . import app, db
+from . import app
 from .forms import FileForm, URLMapForm
 from .models import URLMap
 from .yandexdisk import upload_files_on_yandexdisk
@@ -12,17 +12,11 @@ from .yandexdisk import upload_files_on_yandexdisk
 def index_view():
     form = URLMapForm()
     if form.validate_on_submit():
-        if form.custom_id.data:
-            url_map_link = URLMap(
-                original=form.original_link.data,
-                short=form.custom_id.data,
-            )
-        else:
-            url_map_link = URLMap(
-                original=form.original_link.data,
-            )
-        db.session.add(url_map_link)
-        db.session.commit()
+        url_map_link = URLMap(
+            original=form.original_link.data,
+            short=form.custom_id.data,
+        )
+        url_map_link.save()
         return render_template('index.html', form=form,
                                short_link=url_map_link)
     for field_errors in form.errors.values():
@@ -46,12 +40,9 @@ def load_files_page():
         links = asyncio.run(upload_files_on_yandexdisk(form.files.data))
         files = []
         for source, link in zip(form.files.data, links):
-            file_short_url = URLMap(
-                original=link,
-            )
-            db.session.add(file_short_url)
+            file_short_url = URLMap(original=link)
+            file_short_url.save()
             files.append({'name': source.filename, 'link': file_short_url})
-        db.session.commit()
         return render_template(
             'load_files.html',
             form=form,

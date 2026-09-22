@@ -1,9 +1,9 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileRequired, MultipleFileField
 from wtforms import StringField, SubmitField, ValidationError
-from wtforms.validators import DataRequired, Optional, Regexp, URL
+from wtforms.validators import DataRequired, Optional, URL
 
-from .constants import SHORT_LINK_PATTERN
+from .error_handlers import InvalidAPIUsage
 from .models import URLMap
 
 
@@ -16,26 +16,18 @@ class URLMapForm(FlaskForm):
         ])
     custom_id = StringField(
         'Кастомная ссылка',
-        validators=[
-            Optional(),
-            Regexp(
-                SHORT_LINK_PATTERN,
-                message='Указано недопустимое имя для короткой ссылки',
-            ),
-        ]
+        validators=[Optional()],
     )
     submit = SubmitField()
 
     def validate_custom_id(self, field):
+        """Делегирует проверку короткой ссылки в модель `URLMap`."""
         if not field.data:
             return
-        exist_custom_id = URLMap.query.filter_by(
-            short=field.data
-        ).first()
-        if exist_custom_id or field.data == 'files':
-            raise ValidationError(
-                'Предложенный вариант короткой ссылки уже существует.'
-            )
+        try:
+            URLMap.validate_custom_id(field.data)
+        except InvalidAPIUsage as error:
+            raise ValidationError(error.message)
 
 
 class FileForm(FlaskForm):
