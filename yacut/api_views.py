@@ -16,7 +16,7 @@ def create_short_link():
     custom_id = data.get('custom_id')
     url_map = URLMap(
         original=str(data['url']),
-        short=str(custom_id) if custom_id else None,
+        short=custom_id,
     )
     url_map.save()
     return jsonify(

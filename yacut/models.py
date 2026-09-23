@@ -33,7 +33,8 @@ class URLMap(db.Model):
     def save(self):
         """Валидирует атрибуты объекта и сохраняет его в базу данных."""
         if not self.original:
-            raise InvalidAPIUsage('"url" является обязательным полем!')
+            #Явное лучше неявного ps The Zen of Python
+            raise ValueError('"url" является обязательным полем!')
         if self.short:
             self.validate_custom_id(self.short)
         else:
@@ -41,12 +42,6 @@ class URLMap(db.Model):
         db.session.add(self)
         db.session.commit()
 
-    # Я изучил разницу и принял решение
-    # Что везде лучше использовать classmethod
-    # Так как везде либо запрос к БД
-    # либо используется сама модель, для
-    # поддержки наследования в последствии
-    # лучше оставить так
     @classmethod
     def get_on_short_link(cls, short):
         return cls.query.filter_by(short=short).first()

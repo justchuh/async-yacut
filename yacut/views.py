@@ -27,7 +27,7 @@ def index_view():
 
 @app.route('/<short_link>')
 def redirect_links(short_link):
-    url_map = URLMap.query.filter_by(short=short_link).first()
+    url_map = URLMap.get_on_short_link(short_link)
     if url_map is None:
         abort(404)
     return redirect(url_map.original)
