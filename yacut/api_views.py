@@ -10,15 +10,15 @@ def create_short_link():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         raise InvalidAPIUsage('Отсутствует тело запроса')
-    if not data.get('url'):
-        raise InvalidAPIUsage('"url" является обязательным полем!')
 
-    custom_id = data.get('custom_id')
     url_map = URLMap(
-        original=str(data['url']),
-        short=custom_id,
+        original=data.get('url'),
+        short=data.get('custom_id'),
     )
-    url_map.save()
+    try:
+        url_map.save()
+    except ValueError as error:
+        raise InvalidAPIUsage(str(error)) from error
     return jsonify(
         url=url_map.original,
         short_link=url_for(

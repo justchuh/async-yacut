@@ -4,8 +4,6 @@ from . import app
 
 
 class InvalidAPIUsage(Exception):
-    """Исключение для ошибок API: текст и статус-код по спецификации."""
-
     status_code = 400
 
     def __init__(self, message, status_code=None):

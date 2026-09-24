@@ -16,7 +16,11 @@ def index_view():
             original=form.original_link.data,
             short=form.custom_id.data,
         )
-        url_map_link.save()
+        try:
+            url_map_link.save()
+        except ValueError as error:
+            flash(str(error))
+            return render_template('index.html', form=form)
         return render_template('index.html', form=form,
                                short_link=url_map_link)
     for field_errors in form.errors.values():
@@ -41,7 +45,11 @@ def load_files_page():
         files = []
         for source, link in zip(form.files.data, links):
             file_short_url = URLMap(original=link)
-            file_short_url.save()
+            try:
+                file_short_url.save()
+            except ValueError as error:
+                flash(str(error))
+                continue
             files.append({'name': source.filename, 'link': file_short_url})
         return render_template(
             'load_files.html',

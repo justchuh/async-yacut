@@ -1,18 +1,17 @@
-import re
 import random
+import re
 from datetime import datetime
 
 from sqlalchemy.exc import IntegrityError
 
-from .error_handlers import InvalidAPIUsage
 from . import db
 from .constants import (
     ALF_FOR_SHORT_LINK,
     COUNT_ELEMENTS_IN_SHORT,
-    MAX_LENGTH_SHORT_LINK,
     LINK_REGEN_ATTEMPTS,
-    SHORT_LINK_PATTERN,
-    NOT_ALLOWED_SHORT_LINKS
+    MAX_LENGTH_SHORT_LINK,
+    NOT_ALLOWED_SHORT_LINKS,
+    SHORT_LINK_PATTERN
 )
 
 
@@ -31,16 +30,26 @@ class URLMap(db.Model):
         self.short = short
 
     def save(self):
-        """Валидирует атрибуты объекта и сохраняет его в базу данных."""
-        if not self.original:
-            #Явное лучше неявного ps The Zen of Python
+        if not isinstance(self.original, str) or not self.original:
             raise ValueError('"url" является обязательным полем!')
         if self.short:
-            self.validate_custom_id(self.short)
+            error = self.validate_custom_id(self.short)
+            if error:
+                raise ValueError(error)
         else:
-            self.short = self.get_unique_short_id()
+            short = self.get_unique_short_id()
+            if short is None:
+                raise ValueError(
+                    'не получилось сгенерировать ссылку попробуйте еще')
+            self.short = short
         db.session.add(self)
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError as error:
+            db.session.rollback()
+            raise ValueError(
+                'Предложенный вариант короткой ссылки уже существует.'
+            ) from error
 
     @classmethod
     def get_on_short_link(cls, short):
@@ -53,36 +62,18 @@ class URLMap(db.Model):
                 ALF_FOR_SHORT_LINK, k=COUNT_ELEMENTS_IN_SHORT
             ))
             if not cls.get_on_short_link(random_short):
-                break
-        else:
-            raise IntegrityError(
-                "не получилось сгенерировать ссылку попробуйте еще")
-        return random_short
+                return random_short
+        return None
 
     @classmethod
     def validate_custom_id(cls, custom_id):
-        """Проверяет пользовательский вариант короткой ссылки."""
         if not custom_id:
-            return
-        if (len(custom_id) > MAX_LENGTH_SHORT_LINK
+            return None
+        if (not isinstance(custom_id, str)
+                or len(custom_id) > MAX_LENGTH_SHORT_LINK
                 or not re.fullmatch(SHORT_LINK_PATTERN, custom_id)):
-            raise InvalidAPIUsage(
-                'Указано недопустимое имя для короткой ссылки')
+            return 'Указано недопустимое имя для короткой ссылки'
         if (custom_id in NOT_ALLOWED_SHORT_LINKS
                 or cls.get_on_short_link(custom_id)):
-            raise InvalidAPIUsage(
-                'Предложенный вариант короткой ссылки уже существует.')
-
-    def to_dict(self):
-        return dict(
-            id=self.id,
-            original=self.original,
-            short=self.short,
-            timestamp=self.timestamp
-        )
-
-    def from_dict(self, data):
-        self.id = data.get('id', self.id)
-        self.original = data.get('original', self.original)
-        self.short = data.get('short', self.short)
-        self.timestamp = data.get('timestamp', self.timestamp)
+            return 'Предложенный вариант короткой ссылки уже существует.'
+        return None
