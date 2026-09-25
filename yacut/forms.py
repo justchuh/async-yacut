@@ -32,9 +32,10 @@ class URLMapForm(FlaskForm):
     submit = SubmitField()
 
     def validate_custom_id(self, field):
-        error = URLMap.validate_custom_id(field.data)
-        if error:
-            raise ValidationError(error)
+        try:
+            URLMap.validate_custom_id(field.data)
+        except ValueError as error:
+            raise ValidationError(str(error)) from error
 
 
 class FileForm(FlaskForm):

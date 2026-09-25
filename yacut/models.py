@@ -2,8 +2,6 @@ import random
 import re
 from datetime import datetime
 
-from sqlalchemy.exc import IntegrityError
-
 from . import db
 from .constants import (
     ALF_FOR_SHORT_LINK,
@@ -33,9 +31,7 @@ class URLMap(db.Model):
         if not isinstance(self.original, str) or not self.original:
             raise ValueError('"url" является обязательным полем!')
         if self.short:
-            error = self.validate_custom_id(self.short)
-            if error:
-                raise ValueError(error)
+            self.validate_custom_id(self.short)
         else:
             short = self.get_unique_short_id()
             if short is None:
@@ -43,13 +39,7 @@ class URLMap(db.Model):
                     'не получилось сгенерировать ссылку попробуйте еще')
             self.short = short
         db.session.add(self)
-        try:
-            db.session.commit()
-        except IntegrityError as error:
-            db.session.rollback()
-            raise ValueError(
-                'Предложенный вариант короткой ссылки уже существует.'
-            ) from error
+        db.session.commit()
 
     @classmethod
     def get_on_short_link(cls, short):
@@ -68,12 +58,13 @@ class URLMap(db.Model):
     @classmethod
     def validate_custom_id(cls, custom_id):
         if not custom_id:
-            return None
+            return
         if (not isinstance(custom_id, str)
                 or len(custom_id) > MAX_LENGTH_SHORT_LINK
                 or not re.fullmatch(SHORT_LINK_PATTERN, custom_id)):
-            return 'Указано недопустимое имя для короткой ссылки'
+            raise ValueError('Указано недопустимое имя для короткой ссылки')
         if (custom_id in NOT_ALLOWED_SHORT_LINKS
                 or cls.get_on_short_link(custom_id)):
-            return 'Предложенный вариант короткой ссылки уже существует.'
-        return None
+            raise ValueError(
+                'Предложенный вариант короткой ссылки уже существует.'
+            )
